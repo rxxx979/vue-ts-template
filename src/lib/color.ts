@@ -14,7 +14,7 @@ type Rgb = readonly [number, number, number];
  * @returns SRGB 通道；非法值返回 null
  */
 const parseHex = (hex: string): Rgb | null => {
-  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return null;
+  if (!hexColorSchema.safeParse(hex).success) return null;
   return [
     Number.parseInt(hex.slice(1, 3), 16),
     Number.parseInt(hex.slice(3, 5), 16),
@@ -109,3 +109,4 @@ export const ensureContrast = (hex: string, against: string, minimum = 4.5): str
   const result = mix(color, best, lighten);
   return `#${result.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 };
+import { hexColorSchema } from "@/lib/validation";

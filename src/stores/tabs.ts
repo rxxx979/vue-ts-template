@@ -1,7 +1,9 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
+import { z } from "zod";
 
 import { createSerializer } from "@/lib/serializer";
+import { withFallback } from "@/lib/validation";
 
 /**
  * 标签页默认路径
@@ -74,6 +76,28 @@ const homeTab = (): TabItem => ({
   lastVisited: Date.now(),
 });
 
+const persistedTabSchema = z.object({ path: z.string() });
+
+const tabsStateSchema = withFallback(
+  z
+    .object({
+      tabs: z.array(z.unknown()).transform((items) =>
+        items.flatMap((item) => {
+          const parsed = persistedTabSchema.safeParse(item);
+          return parsed.success
+            ? [{ path: parsed.data.path, title: "", affix: parsed.data.path === HOME_PATH, lastVisited: Date.now() }]
+            : [];
+        }),
+      ),
+    })
+    .transform(({ tabs }) => {
+      const restored = [...tabs];
+      if (!restored.some((tab) => tab.path === HOME_PATH)) restored.unshift(homeTab());
+      return { tabs: restored.slice(0, MAX_TABS) };
+    }),
+  { tabs: [homeTab()] },
+);
+
 /**
  * 校验并补全持久化状态
  *
@@ -81,23 +105,7 @@ const homeTab = (): TabItem => ({
  *
  * @returns 合法的标签状态
  */
-const normalize = (value: unknown): Record<string, unknown> => {
-  const fallback = { tabs: [homeTab()] };
-  if (typeof value !== "object" || value === null || !("tabs" in value) || !Array.isArray(value.tabs)) {
-    return fallback;
-  }
-
-  const items: unknown[] = value.tabs;
-  const restored: TabItem[] = [];
-  for (const item of items) {
-    if (typeof item !== "object" || item === null) continue;
-    if (!("path" in item) || typeof item.path !== "string") continue;
-    restored.push({ path: item.path, title: "", affix: item.path === HOME_PATH, lastVisited: Date.now() });
-  }
-
-  if (!restored.some((tab) => tab.path === HOME_PATH)) restored.unshift(homeTab());
-  return { tabs: restored.slice(0, MAX_TABS) };
-};
+const normalize = (value: unknown): Record<string, unknown> => tabsStateSchema.parse(value);
 
 export const useTabsStore = defineStore(
   "tabs",

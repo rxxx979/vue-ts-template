@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { routes } from "./routes";
 
 import type { Handler, RouteItem } from "./routes";
@@ -88,8 +90,22 @@ const joinPath = (parentPath: string, path: string): string => {
  *
  * @returns 类型收窄结果
  */
-const isHandler = (value: unknown): value is Handler =>
-  typeof value === "object" && value !== null && ("title" in value || "breadcrumb" in value || "icon" in value);
+const handlerSchema = z.object({
+  title: z.string().optional(),
+  breadcrumb: z.string().optional(),
+  icon: z.string().optional(),
+  navGroup: z.boolean().optional(),
+  fluid: z.boolean().optional(),
+  tab: z.boolean().optional(),
+});
+
+const isHandler = (value: unknown): value is Handler => {
+  const parsed = handlerSchema.safeParse(value);
+  return (
+    parsed.success
+    && (parsed.data.title !== undefined || parsed.data.breadcrumb !== undefined || parsed.data.icon !== undefined)
+  );
+};
 
 /**
  * 路由表 → 扁平导航项

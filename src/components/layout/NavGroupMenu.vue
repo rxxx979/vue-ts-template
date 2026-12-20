@@ -3,6 +3,7 @@ import UIcon from "@nuxt/ui/components/Icon.vue";
 import UTree from "@nuxt/ui/components/Tree.vue";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
+import { z } from "zod";
 
 interface GroupTreeItem {
   readonly label: string;
@@ -32,37 +33,50 @@ const TREE_UI = {
   linkTrailingIcon: "size-3.5",
 };
 
-const isGroupTreeItem = (value: unknown): value is GroupTreeItem => {
-  if (typeof value !== "object" || value === null) return false;
-  return "label" in value && typeof value.label === "string";
-};
+interface RawGroupTreeItem {
+  readonly label: string;
+  readonly icon?: string;
+  readonly to?: string;
+  readonly active?: boolean;
+  readonly children?: RawGroupTreeItem[];
+}
 
-const toTreeItem = (value: unknown): GroupTreeItem | null => {
-  if (!isGroupTreeItem(value)) return null;
+const rawGroupTreeItemSchema: z.ZodType<RawGroupTreeItem> = z.lazy(() =>
+  z.object({
+    label: z.string(),
+    icon: z.string().optional(),
+    to: z.string().optional(),
+    active: z.boolean().optional(),
+    children: z.array(rawGroupTreeItemSchema).optional(),
+  }),
+);
 
-  const children =
-    "children" in value && Array.isArray(value.children)
-      ? value.children.map(toTreeItem).filter((child): child is GroupTreeItem => child !== null)
-      : [];
-  const active = "active" in value && value.active === true;
+const groupContentSchema = z.object({
+  item: z.object({
+    label: z.string().optional(),
+    children: z.array(rawGroupTreeItemSchema),
+  }),
+});
+
+const toTreeItem = (value: RawGroupTreeItem): GroupTreeItem => {
+  const children = value.children?.map(toTreeItem) ?? [];
 
   return {
     label: value.label,
-    icon: "icon" in value && typeof value.icon === "string" ? value.icon : undefined,
-    to: "to" in value && typeof value.to === "string" ? value.to : undefined,
+    icon: value.icon,
+    to: value.to,
     ...(children.length > 0 ? { children, defaultExpanded: true } : {}),
-    ...(active ? { ui: { link: "before:bg-primary/10 font-medium text-primary" } } : {}),
+    ...(value.active === true ? { ui: { link: "before:bg-primary/10 font-medium text-primary" } } : {}),
   };
 };
 
 const group = computed(() => {
-  if (typeof content !== "object" || content === null || !("item" in content)) return null;
-  if (typeof content.item !== "object" || content.item === null || !("children" in content.item)) return null;
-  if (!Array.isArray(content.item.children)) return null;
+  const parsed = groupContentSchema.safeParse(content);
+  if (!parsed.success) return null;
 
   return {
-    label: "label" in content.item && typeof content.item.label === "string" ? content.item.label : "",
-    children: content.item.children.map(toTreeItem).filter((item): item is GroupTreeItem => item !== null),
+    label: parsed.data.item.label ?? "",
+    children: parsed.data.item.children.map(toTreeItem),
   };
 });
 
@@ -74,8 +88,9 @@ const group = computed(() => {
  */
 const onSelect = (event: Event, item: unknown): void => {
   event.preventDefault();
-  if (!isGroupTreeItem(item) || item.to === undefined) return;
-  void router.push(item.to);
+  const parsed = rawGroupTreeItemSchema.safeParse(item);
+  if (!parsed.success || parsed.data.to === undefined) return;
+  void router.push(parsed.data.to);
   emit("navigate");
 };
 

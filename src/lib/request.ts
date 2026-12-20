@@ -1,17 +1,9 @@
 import type { AfterResponseHook, KyInstance } from "ky";
 
 import ky from "ky";
+import { z } from "zod";
 
 import { API_BASE_URI } from "@/lib/env";
-
-/**
- * 后端统一响应信封
- */
-interface ApiEnvelope {
-  code: number;
-  data: unknown;
-  message?: string;
-}
 
 /**
  * 业务错误
@@ -31,8 +23,11 @@ export class ApiError extends Error {
  */
 const SUCCESS_CODE = 0;
 
-const isEnvelope = (value: unknown): value is ApiEnvelope =>
-  typeof value === "object" && value !== null && "code" in value && "data" in value;
+const envelopeSchema = z.object({
+  code: z.number(),
+  data: z.unknown(),
+  message: z.string().optional(),
+});
 
 /**
  * 自动拆封统一信封响应
@@ -54,9 +49,10 @@ const unwrapEnvelope: AfterResponseHook = async (state) => {
     // 非法 JSON 放行，交给 .json() 报错
     return undefined;
   }
-  if (!isEnvelope(body)) return undefined;
+  const parsed = envelopeSchema.safeParse(body);
+  if (!parsed.success) return undefined;
 
-  const { code, data, message } = body;
+  const { code, data, message } = parsed.data;
   if (code !== SUCCESS_CODE) {
     throw new ApiError(message ?? "", code);
   }

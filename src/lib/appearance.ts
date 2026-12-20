@@ -1,4 +1,7 @@
+import { z } from "zod";
+
 import { ensureContrast } from "@/lib/color";
+import { hexColorSchema, withFallback } from "@/lib/validation";
 
 /**
  * 通用设计 Token 模型与 DOM 应用
@@ -251,6 +254,9 @@ export const STYLE_PRESETS: readonly AppearanceStylePreset[] = [
  */
 const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
 
+const normalizedHexColorSchema = hexColorSchema.transform((value) => value.toLowerCase());
+const nullableHexColorSchema = withFallback(normalizedHexColorSchema.nullable(), null);
+
 /**
  * 校验并规范化 #rrggbb 颜色值
  *
@@ -258,8 +264,7 @@ const clamp = (value: number, min: number, max: number): number => Math.min(Math
  *
  * @returns 小写十六进制颜色或 null
  */
-export const normalizeHexColor = (value: unknown): string | null =>
-  typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value.toLowerCase() : null;
+export const normalizeHexColor = (value: unknown): string | null => nullableHexColorSchema.parse(value);
 
 /**
  * 把 #rrggbb 颜色转换为色相
@@ -285,21 +290,84 @@ export const hueFromHex = (value: string): number | null => {
   return Math.round((hue * 60 + 360) % 360);
 };
 
-/**
- * 校验色调配置
- *
- * @param value - 原始值
- * @param fallback - 缺失时使用的默认值
- *
- * @returns 合法的色调配置
- */
-const normalizeTint = (value: unknown, fallback: ThemeTint): ThemeTint => {
-  if (typeof value !== "object" || value === null) return { ...fallback };
-  const hue = "hue" in value && typeof value.hue === "number" ? clamp(value.hue, 0, 360) : fallback.hue;
-  const strength =
-    "strength" in value && typeof value.strength === "number" ? clamp(value.strength, 0, 1) : fallback.strength;
-  return { hue, strength };
-};
+const tintSchema = (fallback: ThemeTint): z.ZodType<ThemeTint> =>
+  withFallback(
+    z.object({
+      hue: withFallback(
+        z
+          .number()
+          .finite()
+          .transform((value) => clamp(value, 0, 360)),
+        fallback.hue,
+      ),
+      strength: withFallback(
+        z
+          .number()
+          .finite()
+          .transform((value) => clamp(value, 0, 1)),
+        fallback.strength,
+      ),
+    }),
+    fallback,
+  );
+
+const appearanceSchema = withFallback(
+  z
+    .object({
+      palette: withFallback(
+        z.enum(["neutral", "blue", "indigo", "violet", "emerald", "cyan", "amber", "orange", "rose"]),
+        DEFAULT_APPEARANCE.palette,
+      ),
+      primaryColor: nullableHexColorSchema,
+      surface: tintSchema(DEFAULT_SURFACE),
+      accent: tintSchema(DEFAULT_ACCENT),
+      radius: withFallback(
+        z
+          .number()
+          .finite()
+          .transform((value) => clamp(value, 0, 1.25)),
+        DEFAULT_APPEARANCE.radius,
+      ),
+      border: withFallback(
+        z
+          .number()
+          .finite()
+          .transform((value) => clamp(value, 0, 1)),
+        DEFAULT_APPEARANCE.border,
+      ),
+      font: withFallback(z.enum(["geist", "sans", "serif", "mono"]), DEFAULT_APPEARANCE.font),
+      fontSize: withFallback(
+        z
+          .number()
+          .finite()
+          .transform((value) => clamp(value, 14, 17)),
+        DEFAULT_APPEARANCE.fontSize,
+      ),
+      motion: withFallback(z.enum(["full", "reduced", "auto"]), DEFAULT_APPEARANCE.motion),
+      density: withFallback(z.enum(["comfortable", "compact"]), "comfortable"),
+      pageTransition: withFallback(z.enum(["fade", "slide", "scale", "none"]), DEFAULT_APPEARANCE.pageTransition),
+      motionDuration: withFallback(
+        z
+          .number()
+          .finite()
+          .transform((value) => clamp(value, 80, 800)),
+        DEFAULT_APPEARANCE.motionDuration,
+      ),
+      motionEasing: withFallback(
+        z.enum(["ease-out", "ease-in-out", "linear", "spring"]),
+        DEFAULT_APPEARANCE.motionEasing,
+      ),
+    })
+    .transform((config) => {
+      if (config.palette === "neutral") return config;
+      const hue = PALETTE_HUES[config.palette];
+      const surface =
+        config.surface.hue === 240 || config.surface.hue === 250 ? { ...config.surface, hue } : config.surface;
+      const accent = config.accent.hue === 225 || config.accent.hue === 250 ? { ...config.accent, hue } : config.accent;
+      return { ...config, surface, accent };
+    }),
+  DEFAULT_APPEARANCE,
+);
 
 /**
  * 校验并补全任意来源的外观配置
@@ -308,76 +376,7 @@ const normalizeTint = (value: unknown, fallback: ThemeTint): ThemeTint => {
  *
  * @returns 完整的外观配置
  */
-export const normalizeAppearance = (value: unknown): AppearanceConfig => {
-  const data = (typeof value === "object" && value !== null ? value : {}) as Partial<AppearanceConfig>;
-  const palette =
-    data.palette === "neutral"
-    || data.palette === "blue"
-    || data.palette === "indigo"
-    || data.palette === "violet"
-    || data.palette === "emerald"
-    || data.palette === "cyan"
-    || data.palette === "amber"
-    || data.palette === "orange"
-    || data.palette === "rose"
-      ? data.palette
-      : DEFAULT_APPEARANCE.palette;
-  let surface = normalizeTint(data.surface, DEFAULT_SURFACE);
-  let accent = normalizeTint(data.accent, DEFAULT_ACCENT);
-
-  // 旧版默认冷灰色相在切换品牌色板后自动接入新色系
-  if (palette !== "neutral") {
-    const hue = PALETTE_HUES[palette];
-    if (surface.hue === 240 || surface.hue === 250) surface = { ...surface, hue };
-    if (accent.hue === 225 || accent.hue === 250) accent = { ...accent, hue };
-  }
-
-  return {
-    palette,
-    primaryColor: normalizeHexColor(data.primaryColor),
-    surface,
-    accent,
-    radius:
-      typeof data.radius === "number" && Number.isFinite(data.radius)
-        ? clamp(data.radius, 0, 1.25)
-        : DEFAULT_APPEARANCE.radius,
-    border:
-      typeof data.border === "number" && Number.isFinite(data.border)
-        ? clamp(data.border, 0, 1)
-        : DEFAULT_APPEARANCE.border,
-    font:
-      data.font === "geist" || data.font === "sans" || data.font === "serif" || data.font === "mono"
-        ? data.font
-        : DEFAULT_APPEARANCE.font,
-    fontSize:
-      typeof data.fontSize === "number" && Number.isFinite(data.fontSize)
-        ? clamp(data.fontSize, 14, 17)
-        : DEFAULT_APPEARANCE.fontSize,
-    motion:
-      data.motion === "full" || data.motion === "reduced" || data.motion === "auto"
-        ? data.motion
-        : DEFAULT_APPEARANCE.motion,
-    density: data.density === "compact" ? "compact" : "comfortable",
-    pageTransition:
-      data.pageTransition === "fade"
-      || data.pageTransition === "slide"
-      || data.pageTransition === "scale"
-      || data.pageTransition === "none"
-        ? data.pageTransition
-        : DEFAULT_APPEARANCE.pageTransition,
-    motionDuration:
-      typeof data.motionDuration === "number" && Number.isFinite(data.motionDuration)
-        ? clamp(data.motionDuration, 80, 800)
-        : DEFAULT_APPEARANCE.motionDuration,
-    motionEasing:
-      data.motionEasing === "ease-out"
-      || data.motionEasing === "ease-in-out"
-      || data.motionEasing === "linear"
-      || data.motionEasing === "spring"
-        ? data.motionEasing
-        : DEFAULT_APPEARANCE.motionEasing,
-  };
-};
+export const normalizeAppearance = (value: unknown): AppearanceConfig => appearanceSchema.parse(value);
 
 /**
  * 把外观配置写到 `<html>`

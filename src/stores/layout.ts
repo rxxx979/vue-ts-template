@@ -1,7 +1,9 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
+import { z } from "zod";
 
 import { persistedStore } from "@/lib/persist";
+import { withFallback } from "@/lib/validation";
 
 /**
  * 侧边栏位置
@@ -104,19 +106,39 @@ export const DEFAULT_LAYOUT: LayoutConfig = {
  */
 const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
 
-/**
- * 内边距使用像素值；同时兼容旧版的三档字符串
- *
- * @param value - 原始值
- *
- * @returns 8–32 的像素值
- */
-const normalizeContentPadding = (value: unknown): number => {
-  if (typeof value === "number") return clamp(value, 8, 32);
-  if (value === "none") return 8;
-  if (value === "wide") return 24;
-  return DEFAULT_LAYOUT.contentPadding;
-};
+const LAYOUT_FALLBACK = { ...DEFAULT_LAYOUT, variant: "inset" as const };
+
+const layoutSchema = withFallback(
+  z.object({
+    side: withFallback(z.enum(["left", "right"]), DEFAULT_LAYOUT.side),
+    variant: withFallback(z.enum(["inset", "sidebar"]), "inset"),
+    collapsible: withFallback(z.enum(["icon", "offcanvas"]), DEFAULT_LAYOUT.collapsible),
+    menuDisplay: withFallback(z.enum(["text", "icon-text"]), DEFAULT_LAYOUT.menuDisplay),
+    shellLayout: withFallback(z.enum(["docked", "floating"]), DEFAULT_LAYOUT.shellLayout),
+    width: withFallback(
+      z.number().transform((value) => clamp(value, 14, 22)),
+      DEFAULT_LAYOUT.width,
+    ),
+    floatingGap: withFallback(
+      z.number().transform((value) => clamp(value, 0.5, 2)),
+      DEFAULT_LAYOUT.floatingGap,
+    ),
+    open: withFallback(z.boolean(), DEFAULT_LAYOUT.open),
+    contentWidth: withFallback(z.enum(["fluid", "boxed"]), DEFAULT_LAYOUT.contentWidth),
+    headerHeight: withFallback(z.enum(["standard", "compact"]), DEFAULT_LAYOUT.headerHeight),
+    contentPadding: withFallback(
+      z.union([
+        z.literal("none").transform(() => 8),
+        z.literal("wide").transform(() => 24),
+        z.number().transform((value) => clamp(value, 8, 32)),
+      ]),
+      DEFAULT_LAYOUT.contentPadding,
+    ),
+    headerStyle: withFallback(z.enum(["glass", "solid"]), DEFAULT_LAYOUT.headerStyle),
+    stickyHeader: withFallback(z.boolean(), DEFAULT_LAYOUT.stickyHeader),
+  }),
+  LAYOUT_FALLBACK,
+);
 
 /**
  * 校验并补全任意来源的布局配置
@@ -125,25 +147,7 @@ const normalizeContentPadding = (value: unknown): number => {
  *
  * @returns 完整的布局配置
  */
-export const normalizeLayout = (value: unknown): LayoutConfig => {
-  const data = (typeof value === "object" && value !== null ? value : {}) as Partial<LayoutConfig>;
-
-  return {
-    side: data.side === "right" ? "right" : DEFAULT_LAYOUT.side,
-    variant: data.variant === "sidebar" ? "sidebar" : DEFAULT_LAYOUT.variant,
-    collapsible: data.collapsible === "offcanvas" ? "offcanvas" : DEFAULT_LAYOUT.collapsible,
-    menuDisplay: data.menuDisplay === "text" ? data.menuDisplay : DEFAULT_LAYOUT.menuDisplay,
-    shellLayout: data.shellLayout === "floating" ? "floating" : DEFAULT_LAYOUT.shellLayout,
-    width: typeof data.width === "number" ? clamp(data.width, 14, 22) : DEFAULT_LAYOUT.width,
-    floatingGap: typeof data.floatingGap === "number" ? clamp(data.floatingGap, 0.5, 2) : DEFAULT_LAYOUT.floatingGap,
-    open: typeof data.open === "boolean" ? data.open : DEFAULT_LAYOUT.open,
-    contentWidth: data.contentWidth === "boxed" ? "boxed" : DEFAULT_LAYOUT.contentWidth,
-    headerHeight: data.headerHeight === "compact" ? "compact" : DEFAULT_LAYOUT.headerHeight,
-    contentPadding: normalizeContentPadding(data.contentPadding),
-    headerStyle: data.headerStyle === "solid" ? "solid" : DEFAULT_LAYOUT.headerStyle,
-    stickyHeader: typeof data.stickyHeader === "boolean" ? data.stickyHeader : DEFAULT_LAYOUT.stickyHeader,
-  };
-};
+export const normalizeLayout = (value: unknown): LayoutConfig => layoutSchema.parse(value);
 
 const persisted = persistedStore<LayoutConfig>({
   key: STORAGE_KEY,

@@ -1,8 +1,10 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
+import { z } from "zod";
 
 import { APP_NAME } from "@/lib/env";
 import { persistedStore } from "@/lib/persist";
+import { withFallback } from "@/lib/validation";
 
 /**
  * 应用级配置：品牌信息与界面区块可见性
@@ -71,6 +73,28 @@ export const DEFAULT_APP: AppConfig = {
   showSidebarFooter: true,
 };
 
+const appConfigSchema = withFallback(
+  z.object({
+    appName: withFallback(
+      z
+        .string()
+        .refine((value) => value.trim().length > 0)
+        .transform((value) => value.slice(0, APP_NAME_MAX_LENGTH)),
+      DEFAULT_APP.appName,
+    ),
+    appTagline: withFallback(
+      z.string().transform((value) => value.slice(0, APP_TAGLINE_MAX_LENGTH)),
+      DEFAULT_APP.appTagline,
+    ),
+    showBreadcrumb: withFallback(z.boolean(), DEFAULT_APP.showBreadcrumb),
+    showPageHeader: withFallback(z.boolean(), DEFAULT_APP.showPageHeader),
+    showTabs: withFallback(z.boolean(), DEFAULT_APP.showTabs),
+    showFooter: withFallback(z.boolean(), DEFAULT_APP.showFooter),
+    showSidebarFooter: withFallback(z.boolean(), DEFAULT_APP.showSidebarFooter),
+  }),
+  DEFAULT_APP,
+);
+
 /**
  * 校验并补全任意来源的应用配置
  *
@@ -78,23 +102,7 @@ export const DEFAULT_APP: AppConfig = {
  *
  * @returns 完整的应用配置
  */
-export const normalizeApp = (value: unknown): AppConfig => {
-  const data = (typeof value === "object" && value !== null ? value : {}) as Partial<AppConfig>;
-  return {
-    appName:
-      typeof data.appName === "string" && data.appName.trim().length > 0
-        ? data.appName.slice(0, APP_NAME_MAX_LENGTH)
-        : DEFAULT_APP.appName,
-    appTagline:
-      typeof data.appTagline === "string" ? data.appTagline.slice(0, APP_TAGLINE_MAX_LENGTH) : DEFAULT_APP.appTagline,
-    showBreadcrumb: typeof data.showBreadcrumb === "boolean" ? data.showBreadcrumb : DEFAULT_APP.showBreadcrumb,
-    showPageHeader: typeof data.showPageHeader === "boolean" ? data.showPageHeader : DEFAULT_APP.showPageHeader,
-    showTabs: typeof data.showTabs === "boolean" ? data.showTabs : DEFAULT_APP.showTabs,
-    showFooter: typeof data.showFooter === "boolean" ? data.showFooter : DEFAULT_APP.showFooter,
-    showSidebarFooter:
-      typeof data.showSidebarFooter === "boolean" ? data.showSidebarFooter : DEFAULT_APP.showSidebarFooter,
-  };
-};
+export const normalizeApp = (value: unknown): AppConfig => appConfigSchema.parse(value);
 
 const persisted = persistedStore<AppConfig>({
   key: STORAGE_KEY,
