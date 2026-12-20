@@ -43,20 +43,15 @@ export default defineConfig({
     },
   },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        // 按依赖域拆分第三方包，利用长效缓存
-        advancedChunks: {
+        // 固定跨路由共享的底层依赖；@nuxt/ui 组件保留按路由自动拆包，避免首屏提前加载未用组件
+        codeSplitting: {
           groups: [
             { name: "vendor-vue", test: /node_modules\/(?:vue|@vue|vue-router|pinia|pinia-plugin-persistedstate)\// },
-            { name: "vendor-charts", test: /node_modules\/@unovis\// },
-            { name: "vendor-table", test: /node_modules\/@tanstack\// },
+            { name: "vendor-tanstack", test: /node_modules\/@tanstack\// },
             { name: "vendor-reka", test: /node_modules\/reka-ui\// },
-            { name: "vendor-icons", test: /node_modules\/@lucide\// },
-            {
-              name: "vendor-ui",
-              test: /node_modules\/(?:class-variance-authority|cn|vue-sonner|embla-carousel-vue|vue-input-otp|@internationalized)\//,
-            },
+            { name: "vendor-icons", test: /node_modules\/@iconify\// },
             { name: "vendor-data", test: /node_modules\/(?:zod|@vueuse)\// },
           ],
         },
