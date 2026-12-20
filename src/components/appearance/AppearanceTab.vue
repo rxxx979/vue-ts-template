@@ -8,7 +8,6 @@ import { computed } from "vue";
 import SegmentedControl from "@/components/appearance/SegmentedControl.vue";
 import TokenSlider from "@/components/appearance/TokenSlider.vue";
 import { useColorMode } from "@/composables/use-color-mode";
-import { STYLE_PRESETS, normalizeHexColor } from "@/lib/appearance";
 import {
   DENSITY_OPTIONS,
   EASING_OPTIONS,
@@ -16,11 +15,12 @@ import {
   MOTION_OPTIONS,
   PALETTE_OPTIONS,
   TRANSITION_OPTIONS,
-} from "@/lib/appearance-options";
+} from "@/lib/appearance/options";
+import { STYLE_PRESETS, normalizeHexColor } from "@/lib/appearance/tokens";
 import { useAppearanceStore } from "@/stores/appearance";
 
 import type { ColorModePreference } from "@/composables/use-color-mode";
-import type { AppearanceOption } from "@/lib/appearance-options";
+import type { AppearanceOption } from "@/lib/appearance/options";
 
 const appearance = useAppearanceStore();
 const colorMode = useColorMode();

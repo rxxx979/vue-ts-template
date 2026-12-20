@@ -5,7 +5,7 @@ import type {
   TokenMotion,
   TokenMotionEasing,
   TokenPalette,
-} from "@/lib/appearance";
+} from "@/lib/appearance/tokens";
 
 /**
  * 通用选项描述

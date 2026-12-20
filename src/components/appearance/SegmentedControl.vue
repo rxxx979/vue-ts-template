@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="T extends string">
 import UButton from "@nuxt/ui/components/Button.vue";
 
-import type { AppearanceOption } from "@/lib/appearance-options";
+import type { AppearanceOption } from "@/lib/appearance/options";
 
 const {
   modelValue,

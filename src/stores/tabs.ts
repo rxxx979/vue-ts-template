@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 import { z } from "zod";
 
-import { createSerializer } from "@/lib/serializer";
+import { createSerializer } from "@/lib/storage/serializer";
 import { withFallback } from "@/lib/validation";
 
 /**

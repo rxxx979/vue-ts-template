@@ -3,7 +3,7 @@ import { ref } from "vue";
 import { z } from "zod";
 
 import { APP_NAME } from "@/lib/env";
-import { persistedStore } from "@/lib/persist";
+import { persistedStore } from "@/lib/storage/persist";
 import { withFallback } from "@/lib/validation";
 
 /**

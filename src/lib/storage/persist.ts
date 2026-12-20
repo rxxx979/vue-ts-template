@@ -1,7 +1,7 @@
 import type { PersistenceOptions } from "pinia-plugin-persistedstate";
 
-import { createSerializer } from "@/lib/serializer";
-import { onStorageChange, readStorage } from "@/lib/storage";
+import { createSerializer } from "@/lib/storage/serializer";
+import { onStorageChange, readStorage } from "@/lib/storage/storage";
 
 /**
  * 判断是否为非 null 对象（收窄为 Record 类型）

@@ -8,8 +8,8 @@ import {
   hueFromHex,
   normalizeAppearance,
   normalizeHexColor,
-} from "@/lib/appearance";
-import { persistedStore } from "@/lib/persist";
+} from "@/lib/appearance/tokens";
+import { persistedStore } from "@/lib/storage/persist";
 
 import type {
   AppearanceConfig,
@@ -21,7 +21,7 @@ import type {
   TokenMotion,
   TokenMotionEasing,
   TokenPalette,
-} from "@/lib/appearance";
+} from "@/lib/appearance/tokens";
 
 /**
  * 持久化键

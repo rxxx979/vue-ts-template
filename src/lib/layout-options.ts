@@ -1,5 +1,5 @@
-import type { TokenDensity } from "@/lib/appearance";
-import type { AppearanceOption } from "@/lib/appearance-options";
+import type { AppearanceOption } from "@/lib/appearance/options";
+import type { TokenDensity } from "@/lib/appearance/tokens";
 import type {
   ContentWidth,
   HeaderHeight,

@@ -163,6 +163,8 @@ src/
 │   └── ErrorBoundary.vue
 ├── composables/
 ├── lib/
+│   ├── appearance/
+│   └── storage/
 ├── stores/
 └── styles/
 ```
@@ -170,7 +172,7 @@ src/
 - `components/layout/` — Nuxt UI shell: sidebar, header, tabs bar, notification center, command palette, footer and error fallbacks
 - `components/appearance/` — appearance slideover shell, its three tabs and shared token controls
 - `composables/` — route loading, scroll restoration and color mode helpers
-- `lib/` — request client, design token model, environment, persistence and tab-cache helpers
+- `lib/` — appearance tokens and options (`appearance/`), persistence (`storage/`), plus request, layout options, environment, validation and tab-cache helpers
 - `stores/` — persisted app, layout and appearance settings plus session-scoped tabs
 - `router/routes.ts` — route table and page metadata
 - `index.html` — mounts the app and applies the persisted color mode before first paint
@@ -186,7 +188,7 @@ Use the `外观与布局…` item in the sidebar account menu or `⌥⌘T` / `Ct
 
 ## Design Tokens
 
-Generic runtime tokens are defined in `src/lib/appearance.ts`, persisted by `src/stores/appearance.ts` (localStorage key `appearance`) and mapped to CSS in `src/styles/tokens.css`.
+Generic runtime tokens are defined in `src/lib/appearance/tokens.ts`, persisted by `src/stores/appearance.ts` (localStorage key `appearance`) and mapped to CSS in `src/styles/tokens.css`.
 
 | Token            | Values                                                                              | Default       |
 | ---------------- | ----------------------------------------------------------------------------------- | ------------- |

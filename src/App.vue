@@ -6,7 +6,7 @@ import { RouterView } from "vue-router";
 import ErrorBoundary from "@/components/ErrorBoundary.vue";
 import RootError from "@/components/layout/RootError.vue";
 import { useColorMode } from "@/composables/use-color-mode";
-import { applyAppearance } from "@/lib/appearance";
+import { applyAppearance } from "@/lib/appearance/tokens";
 import { useAppStore } from "@/stores/app";
 import { useAppearanceStore } from "@/stores/appearance";
 

@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-import { ensureContrast } from "@/lib/color";
+import { ensureContrast } from "@/lib/appearance/color";
 import { hexColorSchema, withFallback } from "@/lib/validation";
 
 /**
  * 通用设计 Token 模型与 DOM 应用
  *
- * 品牌色板、字体、密度与动效偏好通过 `data-*` 属性映射到 CSS Token； 色调、圆角、边框强度、动效时长与根字号写内联 CSS 变量， 首帧由 Vite 注入的同步脚本预先应用。
+ * 品牌色板、字体、密度与动效偏好通过 `data-*` 属性映射到 CSS Token； 色调、圆角、边框强度、动效时长与根字号写内联 CSS 变量。首帧只同步明暗模式，其余 Token 在 Vue 挂载后应用。
  */
 
 /**

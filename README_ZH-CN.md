@@ -163,6 +163,8 @@ src/
 │   └── ErrorBoundary.vue
 ├── composables/
 ├── lib/
+│   ├── appearance/
+│   └── storage/
 ├── stores/
 └── styles/
 ```
@@ -170,7 +172,7 @@ src/
 - `components/layout/` — Nuxt UI 壳层：侧边栏、顶栏、标签栏、通知中心、命令面板、页脚与错误 fallback
 - `components/appearance/` — 外观抽屉容器、三个 Tab 与共享的 Token 控件
 - `composables/` — 路由加载、滚动恢复与颜色模式
-- `lib/` — 请求、设计 Token 模型、环境变量、持久化与标签缓存工具
+- `lib/` — 外观 Token 与选项（`appearance/`）、持久化（`storage/`），以及请求、布局选项、环境变量、校验和标签缓存工具
 - `stores/` — 持久化的应用、布局与外观设置，以及会话级标签页
 - `router/routes.ts` — 路由表与页面元信息
 - `index.html` — 挂载入口，并在首帧前应用持久化的颜色模式
@@ -186,7 +188,7 @@ src/
 
 ## 设计 Token
 
-通用运行时 Token 定义在 `src/lib/appearance.ts`，由 `src/stores/appearance.ts` 持久化（localStorage 键为 `appearance`），并通过 `src/styles/tokens.css` 映射到 CSS。
+通用运行时 Token 定义在 `src/lib/appearance/tokens.ts`，由 `src/stores/appearance.ts` 持久化（localStorage 键为 `appearance`），并通过 `src/styles/tokens.css` 映射到 CSS。
 
 | Token            | 可选值                                                                              | 默认值        |
 | ---------------- | ----------------------------------------------------------------------------------- | ------------- |
