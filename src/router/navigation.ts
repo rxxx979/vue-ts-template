@@ -84,11 +84,7 @@ const joinPath = (parentPath: string, path: string): string => {
 };
 
 /**
- * 判断路由 meta 是否为导航元信息
- *
- * @param value - 待判断值
- *
- * @returns 类型收窄结果
+ * 路由 meta 的导航字段；任一字段类型不符时，整条 meta 不会被当作导航项
  */
 const handlerSchema = z.object({
   title: z.string().optional(),
@@ -99,6 +95,13 @@ const handlerSchema = z.object({
   tab: z.boolean().optional(),
 });
 
+/**
+ * 判断路由 meta 是否为导航元信息
+ *
+ * @param value - 待判断值
+ *
+ * @returns 类型收窄结果
+ */
 const isHandler = (value: unknown): value is Handler => {
   const parsed = handlerSchema.safeParse(value);
   return (

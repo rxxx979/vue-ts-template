@@ -11,6 +11,7 @@ export default defineConfig({
   },
   plugins: [
     vue(),
+    // 全局 UI 主题覆盖：页面标题和卡片在暗色下使用 elevated 表面
     ui({
       components: false,
       autoImport: false,

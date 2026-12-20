@@ -76,8 +76,14 @@ const homeTab = (): TabItem => ({
   lastVisited: Date.now(),
 });
 
+/**
+ * 持久化只信任 path；标题和访问时间在恢复时重建
+ */
 const persistedTabSchema = z.object({ path: z.string() });
 
+/**
+ * 丢弃非法条目并补入首页；整体结构损坏时回到仅首页
+ */
 const tabsStateSchema = withFallback(
   z
     .object({
@@ -107,6 +113,9 @@ const tabsStateSchema = withFallback(
  */
 const normalize = (value: unknown): Record<string, unknown> => tabsStateSchema.parse(value);
 
+/**
+ * 标签页 store：管理打开的标签、当前路径和刷新计数，只在当前会话内持久化路径
+ */
 export const useTabsStore = defineStore(
   "tabs",
   () => {

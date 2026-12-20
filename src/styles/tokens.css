@@ -5,6 +5,7 @@
  * 运行时轴通过 <html> 上的 data-* 属性切换，数值类 token 由 JS 写入内联变量。
  */
 
+/* 默认 Token：首屏兜底值；持久化配置由 applyAppearance 写入内联变量 */
 :root {
   --app-swatch-neutral: oklch(0.205 0 0);
   --app-swatch-blue: oklch(0.55 0.2 260);
@@ -26,6 +27,7 @@
   --app-motion-ease: ease-out;
 }
 
+/* 各色板分别提供亮色基础色与暗色提亮色 */
 html[data-palette="neutral"] {
   --ui-primary: var(--app-swatch-neutral);
 }
@@ -98,6 +100,7 @@ html.dark[data-palette="rose"] {
   --ui-primary: oklch(0.7 0.17 15);
 }
 
+/* 自定义品牌色已在 JS 中做过对比度校正，这里按明暗模式取对应值 */
 html[data-custom-primary="true"] {
   --ui-primary: var(--app-primary-light);
 }
@@ -106,6 +109,7 @@ html.dark[data-custom-primary="true"] {
   --ui-primary: var(--app-primary-dark);
 }
 
+/* 字体族 */
 html[data-font="geist"] {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 }
@@ -122,6 +126,7 @@ html[data-font="mono"] {
   --font-sans: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+/* 亮色表面：中性表面跟随 --app-surface-h，强调表面跟随 --app-accent-h */
 html {
   color-scheme: light;
   font-family: var(--font-sans);
@@ -143,6 +148,7 @@ html {
   );
 }
 
+/* 暗色表面 */
 html.dark {
   color-scheme: dark;
   --app-canvas: oklch(0.118 0 0);
@@ -164,6 +170,7 @@ html.dark {
   );
 }
 
+/* 动效曲线 */
 html[data-easing="ease-out"] {
   --app-motion-ease: ease-out;
 }
@@ -180,10 +187,12 @@ html[data-easing="spring"] {
   --app-motion-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* 紧凑密度通过缩小全局 spacing 实现 */
 html[data-density="compact"] {
   --spacing: 0.2rem;
 }
 
+/* 减少动效：手动减少，以及跟随系统时的 prefers-reduced-motion */
 html[data-motion="reduced"] *,
 html[data-motion="reduced"] *::before,
 html[data-motion="reduced"] *::after {

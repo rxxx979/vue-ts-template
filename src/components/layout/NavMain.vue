@@ -10,6 +10,9 @@ import NavGroupMenu from "./NavGroupMenu.vue";
 
 import type { NavigationEntry } from "@/router/navigation";
 
+/**
+ * UNavigationMenu 使用的菜单项
+ */
 interface NavItem {
   readonly label: string;
   readonly icon?: string;
@@ -30,8 +33,16 @@ const { collapsed = false } = defineProps<{
 
 const route = useRoute();
 const layout = useLayoutStore();
+// 折叠时始终显示图标；展开时按菜单显示偏好决定
 const iconsVisible = computed(() => collapsed || layout.menuDisplay !== "text");
 
+/**
+ * 把导航投影转换为 UNavigationMenu 的菜单项，并按当前路由标记激活态
+ *
+ * @param entry - 导航投影项
+ *
+ * @returns UNavigationMenu 菜单项
+ */
 const toNavItem = (entry: NavigationEntry): NavItem => {
   const children = entry.children?.map(toNavItem);
   return {
@@ -45,11 +56,17 @@ const toNavItem = (entry: NavigationEntry): NavItem => {
   };
 };
 
+/**
+ * 关闭由分组项打开的下拉菜单
+ */
 const closeGroupMenu = (): void => {
   if (typeof document === "undefined") return;
   document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true }));
 };
 
+/**
+ * 按分组 label 包装菜单；没有 label 的组保持平铺
+ */
 const sections = computed<Array<{ readonly items: NavItem[] }>>(() =>
   navigationSections.map((section) => {
     const items: NavItem[] = section.items.map(toNavItem);

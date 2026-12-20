@@ -14,6 +14,9 @@ const appearance = useAppearanceStore();
 const app = useAppStore();
 const layout = useLayoutStore();
 
+/**
+ * 抽屉开关由 appearance store 统一管理，便于快捷键和命令面板打开
+ */
 const open = computed<boolean>({
   get: () => appearance.panelOpen,
   set: (value) => {
@@ -23,6 +26,9 @@ const open = computed<boolean>({
 
 const activeTab = ref<string | number>("appearance");
 
+/**
+ * 外观抽屉的页签
+ */
 const TABS: Array<{ label: string; value: string }> = [
   { label: "外观", value: "appearance" },
   { label: "布局", value: "layout" },

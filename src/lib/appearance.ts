@@ -254,6 +254,9 @@ export const STYLE_PRESETS: readonly AppearanceStylePreset[] = [
  */
 const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
 
+/**
+ * 品牌色校验：统一为小写；非法或缺失时回退为跟随色板
+ */
 const normalizedHexColorSchema = hexColorSchema.transform((value) => value.toLowerCase());
 const nullableHexColorSchema = withFallback(normalizedHexColorSchema.nullable(), null);
 
@@ -290,6 +293,13 @@ export const hueFromHex = (value: string): number | null => {
   return Math.round((hue * 60 + 360) % 360);
 };
 
+/**
+ * 色调字段分别限幅；整个色调对象损坏时回退到默认值
+ *
+ * @param fallback - 字段缺失或损坏时的默认色调
+ *
+ * @returns 校验并限幅后的色调 schema
+ */
 const tintSchema = (fallback: ThemeTint): z.ZodType<ThemeTint> =>
   withFallback(
     z.object({
@@ -311,6 +321,9 @@ const tintSchema = (fallback: ThemeTint): z.ZodType<ThemeTint> =>
     fallback,
   );
 
+/**
+ * 外观字段逐项校验并限幅；旧版默认冷灰色相会迁移到当前品牌色系
+ */
 const appearanceSchema = withFallback(
   z
     .object({
@@ -359,6 +372,7 @@ const appearanceSchema = withFallback(
       ),
     })
     .transform((config) => {
+      // 旧版默认冷灰色相在切换品牌色板后自动接入新色系
       if (config.palette === "neutral") return config;
       const hue = PALETTE_HUES[config.palette];
       const surface =

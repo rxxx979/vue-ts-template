@@ -7,6 +7,9 @@ import { useAppStore } from "@/stores/app";
 import { useAppearanceStore } from "@/stores/appearance";
 import { useLayoutStore } from "@/stores/layout";
 
+/**
+ * 起始页的快捷操作
+ */
 interface Shortcut {
   readonly label: string;
   readonly keys: readonly string[];
@@ -18,10 +21,14 @@ const appearance = useAppearanceStore();
 const layout = useLayoutStore();
 const { openCommand } = useShellCommand();
 
+// 只用于展示对应平台的修饰键符号，实际快捷键由 Layout 统一监听
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 const metaKey = isMac ? "⌘" : "Ctrl";
 const altKey = isMac ? "⌥" : "Alt";
 
+/**
+ * 快捷操作列表；与全局快捷键保持一致
+ */
 const shortcuts = computed<Shortcut[]>(() => [
   {
     label: "外观与布局",

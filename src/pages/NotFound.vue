@@ -5,6 +5,7 @@ import UKbd from "@nuxt/ui/components/Kbd.vue";
 </script>
 
 <template>
+  <!-- 未匹配路由时的兜底页；保留命令面板快捷键提示 -->
   <div class="flex min-h-full flex-1 flex-col items-center justify-center px-6 py-24 text-center">
     <p class="text-muted text-sm font-medium tabular-nums">404</p>
     <h1 class="text-highlighted mt-2 text-2xl font-semibold">页面不存在</h1>

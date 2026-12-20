@@ -6,6 +6,9 @@ import { useLocalStorage } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 
+/**
+ * 通知条目
+ */
 interface NotificationItem {
   readonly id: string;
   readonly title: string;
@@ -15,19 +18,37 @@ interface NotificationItem {
   readonly to: string;
 }
 
+// 预留的通知数据；目前为空，模板会显示空状态
 const NOTIFICATIONS: readonly NotificationItem[] = [];
 
 const open = ref(false);
+// 已读 ID 保存在 localStorage；仅为示例通知交互
 const readIds = useLocalStorage<string[]>("notifications-read", []);
+// 未读数量由当前通知列表与已读 IDs 计算
 const unreadCount = computed(() => NOTIFICATIONS.filter((item) => !readIds.value.includes(item.id)).length);
 
+/**
+ * 判断通知是否已读
+ *
+ * @param id - 通知 ID
+ *
+ * @returns 是否已读
+ */
 const isRead = (id: string): boolean => readIds.value.includes(id);
 
+/**
+ * 标记单条通知已读并关闭通知面板
+ *
+ * @param id - 通知 ID
+ */
 const markRead = (id: string): void => {
   if (!isRead(id)) readIds.value = [...readIds.value, id];
   open.value = false;
 };
 
+/**
+ * 把当前通知全部标记为已读
+ */
 const markAllRead = (): void => {
   readIds.value = NOTIFICATIONS.map((item) => item.id);
 };

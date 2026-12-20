@@ -20,8 +20,19 @@ interface AuthConfig {
   readonly user: AuthUser | null;
 }
 
+/**
+ * 持久化键
+ */
 const STORAGE_KEY = "auth";
 
+/**
+ * 持久化结构版本
+ */
+const STORAGE_VERSION = 1;
+
+/**
+ * 持久化用户只接受非空的显示名和邮箱；损坏数据按未登录处理
+ */
 const userSchema = z.object({
   name: z.string().refine((value) => value.trim().length > 0),
   email: z.string().refine((value) => value.trim().length > 0),
@@ -45,7 +56,7 @@ const normalizeAuth = (value: unknown): AuthConfig => authSchema.parse(value);
 
 const persisted = persistedStore<AuthConfig>({
   key: STORAGE_KEY,
-  version: 1,
+  version: STORAGE_VERSION,
   normalize: normalizeAuth,
   pick: ["user"],
 });
@@ -75,6 +86,8 @@ export const useAuthStore = defineStore(
 
     /**
      * 用邮箱登录本地演示账号
+     *
+     * 演示账号不保存密码，显示名取邮箱 @ 前的部分
      *
      * @param email - 已校验的邮箱
      */

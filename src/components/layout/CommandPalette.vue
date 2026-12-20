@@ -32,6 +32,9 @@ const close = (): void => {
   emit("update:open", false);
 };
 
+/**
+ * 命令分组：页面跳转、外观模式与布局操作
+ */
 const groups = computed(() => [
   {
     id: "pages",

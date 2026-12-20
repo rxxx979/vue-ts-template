@@ -106,8 +106,14 @@ export const DEFAULT_LAYOUT: LayoutConfig = {
  */
 const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
 
+/**
+ * 读取后的 variant 只保留 inset / sidebar；整体回退也需要收窄到该类型
+ */
 const LAYOUT_FALLBACK = { ...DEFAULT_LAYOUT, variant: "inset" as const };
 
+/**
+ * 字段级校验；旧版内边距字符串 none / wide 在这里换算为像素
+ */
 const layoutSchema = withFallback(
   z.object({
     side: withFallback(z.enum(["left", "right"]), DEFAULT_LAYOUT.side),

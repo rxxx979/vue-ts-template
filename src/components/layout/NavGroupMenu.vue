@@ -5,6 +5,9 @@ import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { z } from "zod";
 
+/**
+ * UTree 使用的分组项
+ */
 interface GroupTreeItem {
   readonly label: string;
   readonly icon?: string;
@@ -33,6 +36,9 @@ const TREE_UI = {
   linkTrailingIcon: "size-3.5",
 };
 
+/**
+ * 导航菜单 slot 透传的原始项：只取树渲染和激活态所需字段
+ */
 interface RawGroupTreeItem {
   readonly label: string;
   readonly icon?: string;
@@ -41,6 +47,9 @@ interface RawGroupTreeItem {
   readonly children?: RawGroupTreeItem[];
 }
 
+/**
+ * 递归校验树项；未知字段会被丢弃
+ */
 const rawGroupTreeItemSchema: z.ZodType<RawGroupTreeItem> = z.lazy(() =>
   z.object({
     label: z.string(),
@@ -51,6 +60,9 @@ const rawGroupTreeItemSchema: z.ZodType<RawGroupTreeItem> = z.lazy(() =>
   }),
 );
 
+/**
+ * 分组菜单内容：顶层 label 可选，children 必须是合法树项
+ */
 const groupContentSchema = z.object({
   item: z.object({
     label: z.string().optional(),
@@ -58,6 +70,13 @@ const groupContentSchema = z.object({
   }),
 });
 
+/**
+ * 把已校验的原始项转换为 UTree 节点，并标记激活态
+ *
+ * @param value - 已校验的原始树项
+ *
+ * @returns UTree 节点
+ */
 const toTreeItem = (value: RawGroupTreeItem): GroupTreeItem => {
   const children = value.children?.map(toTreeItem) ?? [];
 
@@ -71,6 +90,7 @@ const toTreeItem = (value: RawGroupTreeItem): GroupTreeItem => {
 };
 
 const group = computed(() => {
+  // 内容结构不合法时整组菜单不渲染
   const parsed = groupContentSchema.safeParse(content);
   if (!parsed.success) return null;
 

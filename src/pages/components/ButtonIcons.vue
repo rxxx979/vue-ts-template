@@ -10,6 +10,9 @@ import { useAppStore } from "@/stores/app";
 
 const app = useAppStore();
 
+/**
+ * 图标按钮的常用图标
+ */
 const ICONS = [
   { icon: "i-lucide-circle-plus", label: "新建" },
   { icon: "i-lucide-download", label: "下载" },
@@ -21,6 +24,9 @@ const ICONS = [
   { icon: "i-lucide-ellipsis", label: "更多" },
 ] as const;
 
+/**
+ * 图标按钮变体演示选项
+ */
 const VARIANTS = ["solid", "outline", "soft", "ghost"] as const;
 </script>
 

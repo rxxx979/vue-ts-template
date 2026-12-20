@@ -33,6 +33,9 @@ const MODE_OPTIONS: ReadonlyArray<AppearanceOption<ColorModePreference>> = [
 
 const modePreference = computed<ColorModePreference>(() => colorMode.preference.value);
 
+/**
+ * 匹配当前数值与预设；只有所有受控字段一致才算命中
+ */
 const activeStyle = computed<string | null>(() => {
   const match = STYLE_PRESETS.find(
     ({ config }) =>
@@ -48,35 +51,69 @@ const activeStyle = computed<string | null>(() => {
   return match?.id ?? null;
 });
 
+/**
+ * 没有自定义色时使用当前色板的代表色，供取色器回显
+ */
 const pickerColor = computed<string>(
   () =>
     appearance.primaryColor ?? PALETTE_OPTIONS.find((option) => option.value === appearance.palette)?.hex ?? "#171717",
 );
 
+/**
+ * 界面底色的预览色，与 applyAppearance 写入的强度公式保持一致
+ */
 const surfaceSwatch = computed<string>(
   () => `oklch(0.7 ${(appearance.surface.strength * 0.03).toFixed(4)} ${appearance.surface.hue})`,
 );
 
+/**
+ * 强调色的预览色，与 applyAppearance 写入的强度公式保持一致
+ */
 const accentSwatch = computed<string>(
   () => `oklch(0.7 ${(appearance.accent.strength * 0.052).toFixed(4)} ${appearance.accent.hue})`,
 );
 
+/**
+ * 只更新界面底色的色相，保留浓淡
+ *
+ * @param hue - 0–360 的色相
+ */
 const setSurfaceHue = (hue: number): void => {
   appearance.setSurface({ ...appearance.surface, hue });
 };
 
+/**
+ * 只更新界面底色的浓淡，保留色相
+ *
+ * @param strength - 0–1 的浓淡
+ */
 const setSurfaceStrength = (strength: number): void => {
   appearance.setSurface({ ...appearance.surface, strength });
 };
 
+/**
+ * 只更新强调色的色相，保留浓淡
+ *
+ * @param hue - 0–360 的色相
+ */
 const setAccentHue = (hue: number): void => {
   appearance.setAccent({ ...appearance.accent, hue });
 };
 
+/**
+ * 只更新强调色的浓淡，保留色相
+ *
+ * @param strength - 0–1 的浓淡
+ */
 const setAccentStrength = (strength: number): void => {
   appearance.setAccent({ ...appearance.accent, strength });
 };
 
+/**
+ * 取色器只在颜色实际变化时写回 store，避免与 store 同步形成重复更新
+ *
+ * @param value - 取色器回调的十六进制颜色
+ */
 const onColorPickerChange = (value: string | undefined): void => {
   if (value === undefined) return;
   if (normalizeHexColor(value) === pickerColor.value.toLowerCase()) return;

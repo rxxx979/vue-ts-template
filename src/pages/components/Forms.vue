@@ -14,21 +14,35 @@ import { useAppStore } from "@/stores/app";
 
 const app = useAppStore();
 
+/**
+ * 环境选择项
+ */
 const ENVIRONMENTS = [
   { label: "开发环境", value: "development" },
   { label: "预览环境", value: "preview" },
   { label: "生产环境", value: "production" },
 ];
 
+// 示例表单状态：仅用于展示 Nuxt UI 输入控件
 const name = ref("Nuxt UI Admin");
 const environment = ref("development");
 const threshold = ref(60);
 const enabled = ref(true);
 
+/**
+ * 统一处理 Select 回调的字符串或数字值
+ *
+ * @param value - 选择回调值
+ */
 const onEnvironmentChange = (value: string | number): void => {
   environment.value = String(value);
 };
 
+/**
+ * 取滑块回调的单个数值
+ *
+ * @param value - 滑块回调值
+ */
 const onThresholdChange = (value: number | number[] | undefined): void => {
   const next = Array.isArray(value) ? value[0] : value;
   if (next !== undefined) threshold.value = next;

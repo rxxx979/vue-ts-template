@@ -42,6 +42,7 @@ const chromeClass = computed<string>(() => {
     : "z-20 flex shrink-0 flex-col";
 });
 
+// 全局快捷键：⌥⌘T 外观与布局、⌘K 命令面板、⌘B 切换侧栏
 useEventListener(globalThis, "keydown", (event: KeyboardEvent) => {
   if (!(event.metaKey || event.ctrlKey)) return;
   const key = event.key.toLowerCase();

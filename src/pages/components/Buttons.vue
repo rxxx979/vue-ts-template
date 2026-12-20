@@ -10,6 +10,9 @@ import { useAppStore } from "@/stores/app";
 
 const app = useAppStore();
 
+/**
+ * 按钮变体演示选项
+ */
 const VARIANTS = [
   { value: "solid", label: "实心" },
   { value: "outline", label: "描边" },
@@ -19,6 +22,9 @@ const VARIANTS = [
   { value: "link", label: "链接" },
 ] as const;
 
+/**
+ * 按钮尺寸演示选项
+ */
 const SIZES = ["xs", "sm", "md", "lg"] as const;
 </script>
 

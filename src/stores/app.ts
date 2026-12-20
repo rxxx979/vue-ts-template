@@ -73,6 +73,9 @@ export const DEFAULT_APP: AppConfig = {
   showSidebarFooter: true,
 };
 
+/**
+ * 字段级校验：单个字段损坏不影响其它已保存设置
+ */
 const appConfigSchema = withFallback(
   z.object({
     appName: withFallback(

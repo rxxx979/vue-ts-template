@@ -9,6 +9,9 @@ import { useAppStore } from "@/stores/app";
 
 const app = useAppStore();
 
+/**
+ * 组件示例入口；顺序与侧边栏分组一致
+ */
 const entries = [
   {
     to: "/components/buttons",

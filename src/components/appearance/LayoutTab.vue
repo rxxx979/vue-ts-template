@@ -29,6 +29,9 @@ const layout = useLayoutStore();
 
 type ScaleSelection = LayoutScale | "custom";
 
+/**
+ * 把当前布局数值与预设匹配；任一受控字段被手动修改后显示为自定义
+ */
 const currentScale = computed<ScaleSelection>(() => {
   const preset = LAYOUT_SCALE_PRESETS.find(
     (item) =>
@@ -40,6 +43,11 @@ const currentScale = computed<ScaleSelection>(() => {
   return preset?.value ?? "custom";
 });
 
+/**
+ * 应用界面大小预设
+ *
+ * @param value - 选中的预设
+ */
 const applyScale = (value: ScaleSelection): void => {
   if (value === "custom") return;
   const preset = LAYOUT_SCALE_PRESETS.find((item) => item.value === value);
@@ -50,8 +58,14 @@ const applyScale = (value: ScaleSelection): void => {
   appearance.setDensity(preset.density);
 };
 
+// SegmentedControl 只接受字符串，因此把布尔值映射成固定/随内容滚动
 const stickyHeaderValue = computed<"fixed" | "scroll">(() => (layout.stickyHeader ? "fixed" : "scroll"));
 
+/**
+ * 把顶栏滚动选项转换为 store 的布尔值
+ *
+ * @param value - Fixed 表示固定，scroll 表示随内容滚动
+ */
 const setStickyHeader = (value: "fixed" | "scroll"): void => {
   layout.setStickyHeader(value === "fixed");
 };

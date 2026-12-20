@@ -23,6 +23,9 @@ export class ApiError extends Error {
  */
 const SUCCESS_CODE = 0;
 
+/**
+ * 后端统一响应信封；非信封 JSON 原样交给调用方
+ */
 const envelopeSchema = z.object({
   code: z.number(),
   data: z.unknown(),

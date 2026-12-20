@@ -36,6 +36,9 @@ const options: ReadonlyArray<{
   { value: "system", label: "跟随系统", icon: "i-lucide-monitor" },
 ];
 
+/**
+ * 未登录时提供登录入口；登录后展示邮箱与退出登录
+ */
 const items = computed(() => [
   auth.isAuthenticated
     ? [{ label: auth.user?.email ?? "", icon: "i-lucide-at-sign", disabled: true }]
