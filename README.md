@@ -173,7 +173,7 @@ src/
 - `lib/` — request client, design token model, environment, persistence and tab-cache helpers
 - `stores/` — persisted app, layout and appearance settings plus session-scoped tabs
 - `router/routes.ts` — route table and page metadata
-- `vite-plugins/appearance-bootstrap.ts` — injects the pre-paint color mode and token bootstrap
+- `index.html` — mounts the app and applies the persisted color mode before first paint
 - `.agents/skills/` — project-level UI, interaction and design-system skills locked by `skills-lock.json`
 
 ## Layout and Color Mode
@@ -212,7 +212,7 @@ appearance.setPalette("blue");
 appearance.setRadius(0.5);
 ```
 
-`vite-plugins/appearance-bootstrap.ts` injects a small synchronous script into `index.html` that applies persisted color mode and token values before first paint, avoiding a flash of default colors or light mode on reload.
+`index.html` contains a small synchronous script that restores the persisted light/dark preference before first paint, avoiding a flash of light mode on reload. Other appearance tokens are applied once the Vue app mounts.
 
 ## KeepAlive
 

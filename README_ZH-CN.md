@@ -173,7 +173,7 @@ src/
 - `lib/` — 请求、设计 Token 模型、环境变量、持久化与标签缓存工具
 - `stores/` — 持久化的应用、布局与外观设置，以及会话级标签页
 - `router/routes.ts` — 路由表与页面元信息
-- `vite-plugins/appearance-bootstrap.ts` — 注入首帧颜色模式与 Token 引导脚本
+- `index.html` — 挂载入口，并在首帧前应用持久化的颜色模式
 - `.agents/skills/` — 通过 `skills-lock.json` 锁定的项目级 UI、交互与设计系统 skills
 
 ## 布局与颜色模式
@@ -212,7 +212,7 @@ appearance.setPalette("blue");
 appearance.setRadius(0.5);
 ```
 
-`vite-plugins/appearance-bootstrap.ts` 会向 `index.html` 注入一段小的同步脚本，在首帧前应用持久化的颜色模式与 Token，避免刷新时出现默认颜色或浅色闪烁。
+`index.html` 包含一段很小的同步脚本，在首帧前恢复持久化的明暗模式，避免刷新时出现浅色闪烁；其余外观 Token 在 Vue 应用挂载后应用。
 
 ## KeepAlive
 
