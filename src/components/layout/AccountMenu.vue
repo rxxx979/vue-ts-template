@@ -5,9 +5,11 @@ import UDropdownMenu from "@nuxt/ui/components/DropdownMenu.vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
 import UTooltip from "@nuxt/ui/components/Tooltip.vue";
 import { computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
 import { useColorMode } from "@/composables/use-color-mode";
 import { useAppearanceStore } from "@/stores/appearance";
+import { useAuthStore } from "@/stores/auth";
 
 import type { ColorModePreference } from "@/composables/use-color-mode";
 
@@ -19,7 +21,10 @@ const { collapsed = false } = defineProps<{
 }>();
 
 const colorMode = useColorMode();
+const auth = useAuthStore();
 const appearance = useAppearanceStore();
+const route = useRoute();
+const router = useRouter();
 
 const options: ReadonlyArray<{
   readonly value: ColorModePreference;
@@ -32,7 +37,17 @@ const options: ReadonlyArray<{
 ];
 
 const items = computed(() => [
-  [{ label: "登录后同步账号设置", icon: "i-lucide-log-in", disabled: true }],
+  auth.isAuthenticated
+    ? [{ label: auth.user?.email ?? "", icon: "i-lucide-at-sign", disabled: true }]
+    : [
+        {
+          label: "登录后同步账号设置",
+          icon: "i-lucide-log-in",
+          onSelect: (): void => {
+            void router.push({ path: "/login", query: { redirect: route.fullPath } });
+          },
+        },
+      ],
   [
     {
       label: "外观与布局…",
@@ -49,6 +64,19 @@ const items = computed(() => [
       colorMode.setPreference(option.value);
     },
   })),
+  ...(auth.isAuthenticated
+    ? [
+        [
+          {
+            label: "退出登录",
+            icon: "i-lucide-log-out",
+            onSelect: (): void => {
+              auth.logout();
+            },
+          },
+        ],
+      ]
+    : []),
 ]);
 </script>
 
@@ -66,9 +94,15 @@ const items = computed(() => [
           aria-label="账户"
         >
           <template #leading>
-            <UAvatar icon="i-lucide-user" size="2xs" color="neutral" />
+            <UAvatar
+              v-if="auth.isAuthenticated"
+              :text="auth.user?.name.charAt(0).toUpperCase() ?? ''"
+              size="2xs"
+              color="primary"
+            />
+            <UAvatar v-else icon="i-lucide-user" size="2xs" color="neutral" />
           </template>
-          <span v-if="!collapsed">未登录</span>
+          <span v-if="!collapsed">{{ auth.isAuthenticated ? (auth.user?.name ?? "已登录") : "未登录" }}</span>
           <template v-if="!collapsed" #trailing>
             <UIcon name="i-lucide-chevrons-up-down" class="text-muted ms-auto size-4" />
           </template>

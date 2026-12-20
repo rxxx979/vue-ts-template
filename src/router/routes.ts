@@ -24,6 +24,10 @@ export interface Handler {
    * True 时内容区忽略 boxed 最大宽度
    */
   readonly fluid?: boolean;
+  /**
+   * False 时不进入标签栏
+   */
+  readonly tab?: boolean;
 }
 
 /**
@@ -38,6 +42,12 @@ export type RouteItem = RouteRecordRaw & {
  * 路由表：驱动导航投影与页面渲染（组件动态导入，避免与导航模块形成循环依赖）
  */
 export const routes: readonly RouteItem[] = [
+  {
+    path: "/login",
+    name: "Login",
+    component: () => import("@/pages/Login.vue"),
+    meta: { tab: false },
+  },
   {
     path: "/",
     component: () => import("@/components/layout/Layout.vue"),
