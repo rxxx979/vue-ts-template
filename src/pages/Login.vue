@@ -16,8 +16,11 @@ const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
+/**
+ * 登录校验：邮箱先 trim，再交给 Zod 的顶层 email 格式校验
+ */
 const loginSchema = z.object({
-  email: z.string().trim().min(1, "请输入邮箱").email("请输入有效邮箱"),
+  email: z.string().trim().min(1, "请输入邮箱").pipe(z.email("请输入有效邮箱")),
   password: z.string().min(6, "密码至少 6 位"),
 });
 
@@ -30,6 +33,9 @@ const state = reactive<LoginInput>({
 
 const showPassword = ref(false);
 
+/**
+ * 登录后的回跳地址：只允许站内路径，拒绝协议相对地址和登录页本身
+ */
 const redirectPath = computed<string>(() => {
   const value = route.query.redirect;
   const target = Array.isArray(value) ? value[0] : value;
@@ -39,12 +45,18 @@ const redirectPath = computed<string>(() => {
   return target;
 });
 
+/**
+ * 校验通过后写入本地演示账号，并回到进入登录页前的页面
+ *
+ * @param event - UForm 提交事件，data 为已校验的表单值
+ */
 const onSubmit = (event: { data: LoginInput }): void => {
   auth.login(event.data.email);
   void router.replace(redirectPath.value);
 };
 
 onMounted(() => {
+  // 已登录时不再停留在登录页
   if (auth.isAuthenticated) void router.replace(redirectPath.value);
 });
 </script>
@@ -52,7 +64,7 @@ onMounted(() => {
 <template>
   <div class="flex min-h-svh items-center justify-center p-4 sm:p-6">
     <div
-      class="bg-default border-default grid w-full max-w-5xl overflow-hidden rounded-2xl border shadow-xl lg:min-h-[540px] lg:grid-cols-[1.05fr_1fr]"
+      class="bg-default border-default grid w-full max-w-5xl overflow-hidden rounded-2xl border shadow-xl lg:min-h-135 lg:grid-cols-[1.05fr_1fr]"
     >
       <aside class="bg-primary text-inverted relative hidden flex-col justify-between overflow-hidden p-12 lg:flex">
         <div class="relative z-10 flex items-center gap-3">

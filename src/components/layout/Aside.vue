@@ -19,8 +19,12 @@ const emit = defineEmits<{
 const route = useRoute();
 const app = useAppStore();
 const layout = useLayoutStore();
+// 整体浮动布局强制使用 floating 侧栏形态
 const effectiveVariant = computed(() => (layout.shellLayout === "floating" ? "floating" : layout.variant));
 
+/**
+ * 按侧栏形态和顶栏材质整理 Nuxt UI Sidebar 的局部样式
+ */
 const sidebarUi = computed<Record<string, string>>(() => {
   const ui: Record<string, string> = { footer: "p-0" };
   if (effectiveVariant.value === "inset") {
@@ -36,11 +40,16 @@ const sidebarUi = computed<Record<string, string>>(() => {
   return ui;
 });
 
+/**
+ * 把 store 中的 rem 宽度映射为侧栏 CSS 变量
+ */
 const sidebarStyle = computed<Record<string, string>>(() => {
   return { "--sidebar-width": `${layout.width}rem` };
 });
 
+// 拖拽宽度按 0.25rem 步长吸附
 const WIDTH_STEP = 0.25;
+// 调整宽度期间的临时指针状态；不进入持久化 store
 let dragPointerId: number | null = null;
 let dragStartX = 0;
 let dragStartWidth = 0;
@@ -49,15 +58,30 @@ let suppressRailClick = false;
 let clickResetTimer: ReturnType<typeof setTimeout> | undefined;
 let previousUserSelect = "";
 
+/**
+ * 按固定步长吸附并写入侧栏宽度
+ *
+ * @param value - 原始宽度（rem）
+ */
 const setWidth = (value: number): void => {
   layout.setWidth(Math.round(value / WIDTH_STEP) * WIDTH_STEP);
 };
 
+/**
+ * 读取根字号，用于把拖拽的像素距离换算为 rem
+ *
+ * @returns 根字号像素值，无法解析时回退 16
+ */
 const rootFontSize = (): number => {
   const value = getComputedStyle(document.documentElement).fontSize.replace(/px$/, "");
   return Number(value) || 16;
 };
 
+/**
+ * 拖拽时按指针位移调整侧栏宽度；3px 内的抖动视为点击
+ *
+ * @param event - 指针移动事件
+ */
 const onResizePointerMove = (event: PointerEvent): void => {
   if (event.pointerId !== dragPointerId) return;
   const deltaX = event.clientX - dragStartX;
@@ -68,6 +92,9 @@ const onResizePointerMove = (event: PointerEvent): void => {
   setWidth(dragStartWidth + (direction * deltaX) / rootFontSize());
 };
 
+/**
+ * 移除拖拽监听并恢复文本选择
+ */
 const stopResizeTracking = (): void => {
   globalThis.removeEventListener("pointermove", onResizePointerMove);
   globalThis.removeEventListener("pointerup", onResizePointerUp);
@@ -76,6 +103,11 @@ const stopResizeTracking = (): void => {
   document.body.style.userSelect = previousUserSelect;
 };
 
+/**
+ * 结束拖拽；如果发生了位移，屏蔽随后的 rail click
+ *
+ * @param event - 指针抬起或取消事件
+ */
 const onResizePointerUp = (event: PointerEvent): void => {
   if (event.pointerId !== dragPointerId) return;
   if (dragMoved) {
@@ -89,6 +121,11 @@ const onResizePointerUp = (event: PointerEvent): void => {
   stopResizeTracking();
 };
 
+/**
+ * 开始拖拽调整宽度；只响应主键且侧栏已展开
+ *
+ * @param event - 指针按下事件
+ */
 const onResizePointerDown = (event: PointerEvent): void => {
   if (event.button !== 0 || !layout.open || dragPointerId !== null) return;
   dragPointerId = event.pointerId;
@@ -102,6 +139,9 @@ const onResizePointerDown = (event: PointerEvent): void => {
   globalThis.addEventListener("pointercancel", onResizePointerUp);
 };
 
+/**
+ * 点击把手切换侧栏；拖拽结束后的那次 click 不切换
+ */
 const onRailClick = (): void => {
   if (suppressRailClick) {
     suppressRailClick = false;
@@ -110,6 +150,11 @@ const onRailClick = (): void => {
   layout.setOpen(!layout.open);
 };
 
+/**
+ * 左右方向键按半 rem 调整侧栏宽度
+ *
+ * @param event - 键盘事件
+ */
 const onRailKeydown = (event: KeyboardEvent): void => {
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
   event.preventDefault();
@@ -199,11 +244,11 @@ onBeforeUnmount(() => {
           class="bg-primary text-inverted flex size-8 shrink-0 items-center justify-center rounded-[10px]"
           aria-hidden="true"
         >
-          <span class="grid grid-cols-2 gap-[3px]">
-            <span class="size-[5px] rounded-[1px] bg-current" />
-            <span class="size-[5px] rounded-[1px] bg-current opacity-45" />
-            <span class="size-[5px] rounded-[1px] bg-current opacity-45" />
-            <span class="size-[5px] rounded-[1px] bg-current" />
+          <span class="grid grid-cols-2 gap-0.75">
+            <span class="size-1.25 rounded-[1px] bg-current" />
+            <span class="size-1.25 rounded-[1px] bg-current opacity-45" />
+            <span class="size-1.25 rounded-[1px] bg-current opacity-45" />
+            <span class="size-1.25 rounded-[1px] bg-current" />
           </span>
         </span>
         <span v-if="state !== 'collapsed'" class="min-w-0">
