@@ -1,5 +1,6 @@
 import type {
   PageTransition,
+  TabTransition,
   TokenDensity,
   TokenFont,
   TokenMotion,
@@ -82,5 +83,17 @@ export const TRANSITION_OPTIONS: ReadonlyArray<AppearanceOption<PageTransition>>
   { value: "fade", label: "淡入" },
   { value: "slide", label: "上浮" },
   { value: "scale", label: "缩放" },
+  { value: "blur", label: "模糊" },
+  { value: "flip", label: "翻转" },
+  { value: "none", label: "无" },
+];
+
+/**
+ * 标签页动效选项
+ */
+export const TAB_TRANSITION_OPTIONS: ReadonlyArray<AppearanceOption<TabTransition>> = [
+  { value: "scale", label: "缩放" },
+  { value: "fade", label: "淡入" },
+  { value: "slide", label: "上浮" },
   { value: "none", label: "无" },
 ];

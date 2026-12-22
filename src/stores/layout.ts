@@ -112,7 +112,7 @@ const clamp = (value: number, min: number, max: number): number => Math.min(Math
 const LAYOUT_FALLBACK = { ...DEFAULT_LAYOUT, variant: "inset" as const };
 
 /**
- * 字段级校验；旧版内边距字符串 none / wide 在这里换算为像素
+ * 字段级校验
  */
 const layoutSchema = withFallback(
   z.object({
@@ -133,11 +133,7 @@ const layoutSchema = withFallback(
     contentWidth: withFallback(z.enum(["fluid", "boxed"]), DEFAULT_LAYOUT.contentWidth),
     headerHeight: withFallback(z.enum(["standard", "compact"]), DEFAULT_LAYOUT.headerHeight),
     contentPadding: withFallback(
-      z.union([
-        z.literal("none").transform(() => 8),
-        z.literal("wide").transform(() => 24),
-        z.number().transform((value) => clamp(value, 8, 32)),
-      ]),
+      z.number().transform((value) => clamp(value, 8, 32)),
       DEFAULT_LAYOUT.contentPadding,
     ),
     headerStyle: withFallback(z.enum(["glass", "solid"]), DEFAULT_LAYOUT.headerStyle),

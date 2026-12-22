@@ -204,9 +204,10 @@ src/
 | `motion`         | `full`、`reduced`、`auto`                                                           | `full`        |
 | `motionDuration` | `80`–`800` ms                                                                       | `200` ms      |
 | `motionEasing`   | `ease-out`、`ease-in-out`、`linear`、`spring`                                       | `ease-out`    |
-| `pageTransition` | `fade`、`slide`、`scale`、`none`                                                    | `slide`       |
+| `pageTransition` | `fade`、`slide`、`scale`、`blur`、`flip`、`none`                                    | `slide`       |
+| `tabTransition`  | `scale`、`fade`、`slide`、`none`                                                    | `scale`       |
 
-色板映射到 Nuxt UI 的 `--ui-primary`；界面色调与强调色共同推导语义背景、文字与边框的色调，边框强度调整边框对比度。选择品牌色时，界面与强调色的色相也会跟随进入同一色系；一键风格保留该色相，只调整染色强度。字体映射到 `--font-sans`，密度调整 `--spacing`，动效 Token 驱动页面入场。颜色选择器会设置 `primaryColor`，其浅色与深色色值会先按对比度归一化再提供给 `--ui-primary`，点击预设色板会清除该自定义色。外观抽屉分为 外观 / 布局 两个 Tab，底部固定恢复默认操作，可以实时编辑这些 Token、五种一键风格、侧边栏/内容区/顶栏布局、界面区块开关；同样的状态也可以通过 Pinia store 以编程方式修改：
+色板映射到 Nuxt UI 的 `--ui-primary`；界面色调与强调色共同推导语义背景、文字与边框的色调，边框强度调整边框对比度。选择品牌色时，界面与强调色的色相也会跟随进入同一色系；一键风格保留该色相，只调整染色强度。字体映射到 `--font-sans`，密度调整 `--spacing`，动效 Token 驱动页面入场与标签动效。颜色选择器会设置 `primaryColor`，其浅色与深色色值会先按对比度归一化再提供给 `--ui-primary`，点击预设色板会清除该自定义色。外观抽屉分为 外观 / 布局 两个 Tab，底部固定恢复默认操作，可以实时编辑这些 Token、五种一键风格、侧边栏/内容区/顶栏布局、界面区块开关；同样的状态也可以通过 Pinia store 以编程方式修改：
 
 ```ts
 const appearance = useAppearanceStore();

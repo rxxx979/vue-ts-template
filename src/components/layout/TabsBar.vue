@@ -191,7 +191,7 @@ watch(
 
 <template>
   <div
-    class="bg-default flex shrink-0 items-center gap-1 border-b border-default pe-1"
+    class="bg-default flex h-11 shrink-0 items-center gap-1.5 border-b border-default pe-2"
     data-tabs-bar
     @dragover.prevent
     @drop.prevent="onBarDrop"
@@ -202,7 +202,7 @@ watch(
         class="no-scrollbar flex min-w-0 flex-1 items-center overflow-x-auto"
         @contextmenu.capture="onTabsContextMenu"
       >
-        <TransitionGroup name="tab-move" tag="div" role="tablist" class="flex items-center">
+        <TransitionGroup name="tab-move" tag="div" role="tablist" class="flex items-center gap-1 py-1.5 ps-1.5">
           <div
             v-for="tab in tabs"
             :key="tab.path"
@@ -214,7 +214,8 @@ watch(
             tabindex="0"
             :draggable="true"
             :class="[
-              'group relative flex h-10 shrink-0 cursor-pointer items-center gap-1.5 border-b-[3px] border-transparent px-3 text-xs font-medium text-muted transition-colors select-none hover:text-highlighted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary data-[active=true]:rounded-t-[6px] data-[active=true]:border-primary data-[active=true]:bg-primary/10 data-[active=true]:text-primary data-[active=true]:hover:text-primary',
+              'group relative flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg text-[13px] leading-5 font-medium text-muted transition-[background-color,color,opacity,scale] duration-150 select-none hover:bg-elevated/70 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary active:scale-95 data-[active=true]:bg-primary/10 data-[active=true]:text-primary data-[active=true]:hover:bg-primary/15 data-[active=true]:hover:text-primary',
+              tab.affix ? 'px-3' : 'ps-3 pe-1.5',
               dragging === tab.path ? 'opacity-40' : '',
             ]"
             @click="activate(tab.path)"
@@ -226,13 +227,16 @@ watch(
             @drop.prevent.stop="dragging = null"
             @dragend="dragging = null"
           >
-            <span class="max-w-44 truncate">{{ tab.title }}</span>
+            <UIcon v-if="tab.affix" name="i-lucide-house" class="size-3.5 shrink-0" aria-hidden="true" />
+            <span class="max-w-40 truncate">{{ tab.title }}</span>
             <button
               v-if="!tab.affix"
               type="button"
               :class="[
-                'text-muted hover:bg-elevated hover:text-highlighted flex size-4 items-center justify-center rounded-sm transition-opacity',
-                tab.path === route.path ? 'opacity-80' : 'opacity-50 group-hover:opacity-100',
+                'flex size-5 shrink-0 items-center justify-center rounded-md transition-[background-color,color,opacity] duration-150 hover:bg-default/80 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary',
+                tab.path === route.path
+                  ? 'opacity-80'
+                  : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 max-sm:opacity-100',
               ]"
               :aria-label="`关闭 ${tab.title}`"
               @click.stop="close(tab.path)"
@@ -244,12 +248,13 @@ watch(
       </div>
     </UContextMenu>
 
+    <span class="bg-elevated h-4 w-px shrink-0" aria-hidden="true" />
     <div class="flex shrink-0 items-center gap-0.5">
       <UButton
         icon="i-lucide-refresh-cw"
         color="neutral"
         variant="ghost"
-        size="xs"
+        size="sm"
         square
         aria-label="刷新当前标签"
         title="刷新当前"
@@ -259,7 +264,7 @@ watch(
         icon="i-lucide-x"
         color="neutral"
         variant="ghost"
-        size="xs"
+        size="sm"
         square
         aria-label="关闭其他标签"
         title="关闭其他"

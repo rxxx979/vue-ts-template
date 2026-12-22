@@ -1,6 +1,6 @@
 import type { PersistenceOptions } from "pinia-plugin-persistedstate";
 
-import { createSerializer } from "@/lib/storage/serializer";
+import { createSerializer, readPersistedState } from "@/lib/storage/serializer";
 import { onStorageChange, readStorage } from "@/lib/storage/storage";
 
 /**
@@ -13,19 +13,6 @@ import { onStorageChange, readStorage } from "@/lib/storage/storage";
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
 /**
- * 取出持久化包装里的 state 字段
- *
- * @param value - LocalStorage 中的原始数据
- *
- * @returns 持久化配置候选值
- */
-export const unwrapPersisted = (value: unknown): unknown => {
-  if (typeof value !== "object" || value === null) return value;
-  if (!("state" in value)) return value;
-  return value.state;
-};
-
-/**
  * 持久化配置 store 的选项
  */
 export interface PersistedStoreOptions<T> {
@@ -34,7 +21,7 @@ export interface PersistedStoreOptions<T> {
    */
   readonly key: string;
   /**
-   * 持久化结构版本
+   * 持久化结构版本；不匹配时回退默认值
    */
   readonly version: number;
   /**
@@ -52,7 +39,7 @@ export interface PersistedStoreOptions<T> {
  */
 export interface PersistedStore<T> {
   /**
-   * 读取初始配置：解包旧结构并校验补全
+   * 读取初始配置：校验版本并补全默认值
    */
   readonly read: () => T;
   /**
@@ -75,11 +62,11 @@ export interface PersistedStore<T> {
  * @returns 初始读取、跨标签页同步与 persist 配置助手
  */
 export const persistedStore = <T>(options: PersistedStoreOptions<T>): PersistedStore<T> => {
-  const read = (): T => options.normalize(unwrapPersisted(readStorage(options.key)));
+  const read = (): T => options.normalize(readPersistedState(readStorage(options.key), options.version));
 
   const sync = (snapshot: () => T, applyConfig: (config: T) => void): void => {
     onStorageChange(options.key, (raw) => {
-      const next = options.normalize(unwrapPersisted(raw));
+      const next = options.normalize(readPersistedState(raw, options.version));
       if (JSON.stringify(next) === JSON.stringify(snapshot())) return;
       applyConfig(next);
     });

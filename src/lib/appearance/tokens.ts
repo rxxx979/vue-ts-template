@@ -52,7 +52,12 @@ export type TokenMotionEasing = "ease-out" | "ease-in-out" | "linear" | "spring"
 /**
  * 页面入场方式
  */
-export type PageTransition = "fade" | "slide" | "scale" | "none";
+export type PageTransition = "fade" | "slide" | "scale" | "blur" | "flip" | "none";
+
+/**
+ * 标签页进出与重排动效
+ */
+export type TabTransition = "scale" | "fade" | "slide" | "none";
 
 /**
  * 一键风格标识
@@ -116,6 +121,10 @@ export interface AppearanceConfig {
    */
   readonly pageTransition: PageTransition;
   /**
+   * 标签页动效
+   */
+  readonly tabTransition: TabTransition;
+  /**
    * 动效时长（ms）
    */
   readonly motionDuration: number;
@@ -168,6 +177,7 @@ export const DEFAULT_APPEARANCE: AppearanceConfig = {
   motion: "full",
   density: "comfortable",
   pageTransition: "slide",
+  tabTransition: "scale",
   motionDuration: 200,
   motionEasing: "ease-out",
 };
@@ -322,64 +332,58 @@ const tintSchema = (fallback: ThemeTint): z.ZodType<ThemeTint> =>
   );
 
 /**
- * 外观字段逐项校验并限幅；旧版默认冷灰色相会迁移到当前品牌色系
+ * 外观字段逐项校验并限幅
  */
 const appearanceSchema = withFallback(
-  z
-    .object({
-      palette: withFallback(
-        z.enum(["neutral", "blue", "indigo", "violet", "emerald", "cyan", "amber", "orange", "rose"]),
-        DEFAULT_APPEARANCE.palette,
-      ),
-      primaryColor: nullableHexColorSchema,
-      surface: tintSchema(DEFAULT_SURFACE),
-      accent: tintSchema(DEFAULT_ACCENT),
-      radius: withFallback(
-        z
-          .number()
-          .finite()
-          .transform((value) => clamp(value, 0, 1.25)),
-        DEFAULT_APPEARANCE.radius,
-      ),
-      border: withFallback(
-        z
-          .number()
-          .finite()
-          .transform((value) => clamp(value, 0, 1)),
-        DEFAULT_APPEARANCE.border,
-      ),
-      font: withFallback(z.enum(["geist", "sans", "serif", "mono"]), DEFAULT_APPEARANCE.font),
-      fontSize: withFallback(
-        z
-          .number()
-          .finite()
-          .transform((value) => clamp(value, 14, 17)),
-        DEFAULT_APPEARANCE.fontSize,
-      ),
-      motion: withFallback(z.enum(["full", "reduced", "auto"]), DEFAULT_APPEARANCE.motion),
-      density: withFallback(z.enum(["comfortable", "compact"]), "comfortable"),
-      pageTransition: withFallback(z.enum(["fade", "slide", "scale", "none"]), DEFAULT_APPEARANCE.pageTransition),
-      motionDuration: withFallback(
-        z
-          .number()
-          .finite()
-          .transform((value) => clamp(value, 80, 800)),
-        DEFAULT_APPEARANCE.motionDuration,
-      ),
-      motionEasing: withFallback(
-        z.enum(["ease-out", "ease-in-out", "linear", "spring"]),
-        DEFAULT_APPEARANCE.motionEasing,
-      ),
-    })
-    .transform((config) => {
-      // 旧版默认冷灰色相在切换品牌色板后自动接入新色系
-      if (config.palette === "neutral") return config;
-      const hue = PALETTE_HUES[config.palette];
-      const surface =
-        config.surface.hue === 240 || config.surface.hue === 250 ? { ...config.surface, hue } : config.surface;
-      const accent = config.accent.hue === 225 || config.accent.hue === 250 ? { ...config.accent, hue } : config.accent;
-      return { ...config, surface, accent };
-    }),
+  z.object({
+    palette: withFallback(
+      z.enum(["neutral", "blue", "indigo", "violet", "emerald", "cyan", "amber", "orange", "rose"]),
+      DEFAULT_APPEARANCE.palette,
+    ),
+    primaryColor: nullableHexColorSchema,
+    surface: tintSchema(DEFAULT_SURFACE),
+    accent: tintSchema(DEFAULT_ACCENT),
+    radius: withFallback(
+      z
+        .number()
+        .finite()
+        .transform((value) => clamp(value, 0, 1.25)),
+      DEFAULT_APPEARANCE.radius,
+    ),
+    border: withFallback(
+      z
+        .number()
+        .finite()
+        .transform((value) => clamp(value, 0, 1)),
+      DEFAULT_APPEARANCE.border,
+    ),
+    font: withFallback(z.enum(["geist", "sans", "serif", "mono"]), DEFAULT_APPEARANCE.font),
+    fontSize: withFallback(
+      z
+        .number()
+        .finite()
+        .transform((value) => clamp(value, 14, 17)),
+      DEFAULT_APPEARANCE.fontSize,
+    ),
+    motion: withFallback(z.enum(["full", "reduced", "auto"]), DEFAULT_APPEARANCE.motion),
+    density: withFallback(z.enum(["comfortable", "compact"]), "comfortable"),
+    pageTransition: withFallback(
+      z.enum(["fade", "slide", "scale", "blur", "flip", "none"]),
+      DEFAULT_APPEARANCE.pageTransition,
+    ),
+    tabTransition: withFallback(z.enum(["scale", "fade", "slide", "none"]), DEFAULT_APPEARANCE.tabTransition),
+    motionDuration: withFallback(
+      z
+        .number()
+        .finite()
+        .transform((value) => clamp(value, 80, 800)),
+      DEFAULT_APPEARANCE.motionDuration,
+    ),
+    motionEasing: withFallback(
+      z.enum(["ease-out", "ease-in-out", "linear", "spring"]),
+      DEFAULT_APPEARANCE.motionEasing,
+    ),
+  }),
   DEFAULT_APPEARANCE,
 );
 
@@ -404,6 +408,7 @@ export const applyAppearance = (root: HTMLElement, config: AppearanceConfig): vo
   root.dataset.density = config.density;
   root.dataset.motion = config.motion;
   root.dataset.easing = config.motionEasing;
+  root.dataset.tabTransition = config.tabTransition;
   root.style.setProperty("--app-surface-h", String(config.surface.hue));
   root.style.setProperty("--app-surface-c", (config.surface.strength * 0.03).toFixed(4));
   root.style.setProperty("--app-accent-h", String(config.accent.hue));

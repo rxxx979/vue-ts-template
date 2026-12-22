@@ -14,6 +14,7 @@ import {
   FONT_OPTIONS,
   MOTION_OPTIONS,
   PALETTE_OPTIONS,
+  TAB_TRANSITION_OPTIONS,
   TRANSITION_OPTIONS,
 } from "@/lib/appearance/options";
 import { STYLE_PRESETS, normalizeHexColor } from "@/lib/appearance/tokens";
@@ -256,6 +257,39 @@ const onColorPickerChange = (value: string | undefined): void => {
           @update:model-value="appearance.setMotion"
         />
       </div>
+      <div class="space-y-2">
+        <p class="text-muted text-xs">页面切换</p>
+        <SegmentedControl
+          :model-value="appearance.pageTransition"
+          :options="TRANSITION_OPTIONS"
+          @update:model-value="appearance.setPageTransition"
+        />
+      </div>
+      <div class="space-y-2">
+        <p class="text-muted text-xs">标签切换</p>
+        <SegmentedControl
+          :model-value="appearance.tabTransition"
+          :options="TAB_TRANSITION_OPTIONS"
+          @update:model-value="appearance.setTabTransition"
+        />
+      </div>
+      <TokenSlider
+        label="动画时长"
+        :display="`${appearance.motionDuration} ms`"
+        :model-value="appearance.motionDuration"
+        :min="80"
+        :max="800"
+        :step="20"
+        @update:model-value="appearance.setMotionDuration"
+      />
+      <div class="space-y-2">
+        <p class="text-muted text-xs">速度曲线</p>
+        <SegmentedControl
+          :model-value="appearance.motionEasing"
+          :options="EASING_OPTIONS"
+          @update:model-value="appearance.setMotionEasing"
+        />
+      </div>
     </section>
 
     <section class="space-y-3">
@@ -351,31 +385,6 @@ const onColorPickerChange = (value: string | undefined): void => {
               :step="1"
               @update:model-value="appearance.setFontSize"
             />
-            <TokenSlider
-              label="动画时长"
-              :display="`${appearance.motionDuration} ms`"
-              :model-value="appearance.motionDuration"
-              :min="80"
-              :max="800"
-              :step="20"
-              @update:model-value="appearance.setMotionDuration"
-            />
-            <div class="space-y-2">
-              <p class="text-muted text-xs">速度曲线</p>
-              <SegmentedControl
-                :model-value="appearance.motionEasing"
-                :options="EASING_OPTIONS"
-                @update:model-value="appearance.setMotionEasing"
-              />
-            </div>
-            <div class="space-y-2">
-              <p class="text-muted text-xs">页面切换</p>
-              <SegmentedControl
-                :model-value="appearance.pageTransition"
-                :options="TRANSITION_OPTIONS"
-                @update:model-value="appearance.setPageTransition"
-              />
-            </div>
           </div>
         </template>
       </UCollapsible>

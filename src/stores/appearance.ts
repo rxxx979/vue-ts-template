@@ -15,6 +15,7 @@ import type {
   AppearanceConfig,
   AppearanceStyleId,
   PageTransition,
+  TabTransition,
   ThemeTint,
   TokenDensity,
   TokenFont,
@@ -31,7 +32,7 @@ const STORAGE_KEY = "appearance";
 /**
  * 持久化结构版本
  */
-const STORAGE_VERSION = 2;
+const STORAGE_VERSION = 3;
 
 const persisted = persistedStore<AppearanceConfig>({
   key: STORAGE_KEY,
@@ -49,6 +50,7 @@ const persisted = persistedStore<AppearanceConfig>({
     "motion",
     "density",
     "pageTransition",
+    "tabTransition",
     "motionDuration",
     "motionEasing",
   ],
@@ -73,6 +75,7 @@ export const useAppearanceStore = defineStore(
     const density = ref<TokenDensity>(stored.density);
     const motion = ref<TokenMotion>(stored.motion);
     const pageTransition = ref<PageTransition>(stored.pageTransition);
+    const tabTransition = ref<TabTransition>(stored.tabTransition);
     const motionDuration = ref<number>(stored.motionDuration);
     const motionEasing = ref<TokenMotionEasing>(stored.motionEasing);
     const panelOpen = ref(false);
@@ -94,6 +97,7 @@ export const useAppearanceStore = defineStore(
       density: density.value,
       motion: motion.value,
       pageTransition: pageTransition.value,
+      tabTransition: tabTransition.value,
       motionDuration: motionDuration.value,
       motionEasing: motionEasing.value,
     });
@@ -115,6 +119,7 @@ export const useAppearanceStore = defineStore(
       density.value = config.density;
       motion.value = config.motion;
       pageTransition.value = config.pageTransition;
+      tabTransition.value = config.tabTransition;
       motionDuration.value = config.motionDuration;
       motionEasing.value = config.motionEasing;
     };
@@ -189,6 +194,10 @@ export const useAppearanceStore = defineStore(
       pageTransition.value = next;
     };
 
+    const setTabTransition = (next: TabTransition): void => {
+      tabTransition.value = next;
+    };
+
     const setMotionDuration = (next: number): void => {
       motionDuration.value = next;
     };
@@ -255,6 +264,7 @@ export const useAppearanceStore = defineStore(
       density,
       motion,
       pageTransition,
+      tabTransition,
       motionDuration,
       motionEasing,
       panelOpen,
@@ -270,6 +280,7 @@ export const useAppearanceStore = defineStore(
       setDensity,
       setMotion,
       setPageTransition,
+      setTabTransition,
       setMotionDuration,
       setMotionEasing,
       applyStyle,
